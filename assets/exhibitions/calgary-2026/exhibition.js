@@ -1,15 +1,11 @@
 (() => {
-  const elements = [...document.querySelectorAll('[data-zh]')].map(el => ({el, en: el.innerHTML, zh: el.dataset.zh}));
-  const aria = [...document.querySelectorAll('[data-aria-zh]')].map(el => ({el, en: el.getAttribute('aria-label'), zh: el.dataset.ariaZh}));
-  const enButton = document.getElementById('en');
-  const zhButton = document.getElementById('zh');
   const dialog = document.getElementById('lightbox');
   const photos = [...document.querySelectorAll('[data-photo]')];
   const largePhoto = document.getElementById('large-photo');
   const largeCaption = document.getElementById('large-caption');
   const count = document.getElementById('photo-count');
   const status = document.getElementById('share-status');
-  let language = 'en', index = 0, lastTrigger = null;
+  let index = 0, lastTrigger = null;
   function showPhoto(next) {
     index = (next + photos.length) % photos.length;
     const photo = photos[index].querySelector('img');
@@ -18,21 +14,6 @@
     largeCaption.textContent = photos[index].closest('figure').querySelector('figcaption').textContent;
     count.textContent = (index + 1) + ' / ' + photos.length;
   }
-  function setLanguage(next) {
-    language = next;
-    document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
-    for (const {el, en, zh} of elements) {
-      if (next === 'zh') el.textContent = zh; else el.innerHTML = en;
-    }
-    for (const {el, en, zh} of aria) el.setAttribute('aria-label', next === 'zh' ? zh : en);
-    enButton.setAttribute('aria-pressed', String(next === 'en'));
-    zhButton.setAttribute('aria-pressed', String(next === 'zh'));
-    status.textContent = '';
-    document.title = next === 'zh' ? '双城童眼：卡尔加里与厦门国际儿童艺术展 | 馒头酱工作室' : "Two Cities Through Children's Eyes: Calgary & Xiamen | Mantou Art Studio";
-    if (dialog.open) showPhoto(index);
-  }
-  enButton.addEventListener('click', () => setLanguage('en'));
-  zhButton.addEventListener('click', () => setLanguage('zh'));
   photos.forEach((button, i) => button.addEventListener('click', () => {
     lastTrigger = button;
     showPhoto(i);
@@ -61,9 +42,9 @@
     }
     try {
       await navigator.clipboard.writeText(link);
-      status.textContent = language === 'zh' ? '已复制展览链接。' : 'Exhibition link copied.';
+      status.textContent = 'Exhibition link copied.';
     } catch {
-      window.prompt(language === 'zh' ? '复制展览链接：' : 'Copy this exhibition link:', link);
+      window.prompt('Copy this exhibition link:', link);
     }
   });
 })();
